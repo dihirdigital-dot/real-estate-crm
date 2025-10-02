@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate CRM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== BASE STYLES ========== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #2d3748;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .password-strength {
+            height: 5px;
+            margin-top: 5px;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            background-color: #e0e0e0;
+        }
+
+        .strength-weak { background-color: #e74c3c; width: 33%; }
+        .strength-medium { background-color: #f39c12; width: 66%; }
+        .strength-strong { background-color: #27ae60; width: 100%; }
+
+        .form-hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .highlight-flash {
+            animation: highlightFlash 2s ease-in-out;
+        }
+
+        @keyframes highlightFlash {
+            0% { background-color: transparent; }
+            20% { background-color: #e8f5e8; }
+            100% { background-color: transparent; }
+        }
+        
+        /* ========== HEADER & NAVIGATION ========== */
+        .header {
+            background: linear-gradient(90deg, #2c3e50 0%, #4a69bd 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 25px;
+        }
+        
+        .user-info button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .user-info button:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .main-tabs {
+            display: flex;
+            background: linear-gradient(90deg, #34495e 0%, #2c3e50 100%);
+            border-bottom: 3px solid #3498db;
+            padding: 0 20px;
+        }
+        
+        .main-tab {
+            padding: 18px 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .main-tab:hover {
+            background: rgba(52, 152, 219, 0.2);
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .main-tab.active {
+            background: rgba(52, 152, 219, 0.3);
+            border-bottom: 3px solid #3498db;
+            font-weight: 600;
+        }
+        
+        /* ========== MAIN CONTENT AREA ========== */
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 600px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* ========== ADMIN SUB-TABS ========== */
+        .admin-tabs {
+            display: flex;
+            background: #ecf0f1;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .admin-tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-tab:hover {
+            background: #bdc3c7;
+        }
+        
+        .admin-tab.active {
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .admin-subtab {
+            display: none;
+        }
+        
+        .admin-subtab.active {
+            display: block;
+        }
+        
+        /* ========== DASHBOARD STYLES ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #3498db;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        
+        /* ========== TABLE STYLES ========== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin: 20px 0;
+        }
+        
+        .data-table th {
+            background: linear-gradient(90deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            border: none;
+        }
+        
+        .data-table td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #ecf0f1;
+            vertical-align: top;
+        }
+        
+        .data-table tr:hover td {
+            background: #f8f9fa;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* ========== BUTTON STYLES ========== */
+        .btn {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        /* ========== FORM STYLES ========== */
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        /* ========== MODAL STYLES ========== */
+        #authOverlay {
+            z-index: 1001;
+        }
+        
+        .auth-hidden {
+            display: none !important;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        /* ========== UTILITY STYLES ========== */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #3498db;
+            font-size: 18px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-admin {
+            background: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .badge-agent {
+            background: #d6eaf8;
+            color: #2874a6;
+        }
+        
+        .status-active {
+            background: #d5f5e3;
+            color: #27ae60;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .status-inactive {
+            background: #f9ebea;
+            color: #c0392b;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .status-potential { background: #d6eaf8; color: #2874a6; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status-active { background: #d5f5e3; color: #27ae60; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status-dormant { background: #fcf3cf; color: #b7950b; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status-closed { background: #f2d7d5; color: #c0392b; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        
+        .search-input {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            width: 300px;
+        }
+        
+        /* ========== TASK STYLES ========== */
+        .task-priority { 
+            padding: 4px 8px; 
+            border-radius: 12px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            color: white; 
+        }
+        .priority-urgent { background: #e74c3c; }
+        .priority-high { background: #e67e22; }
+        .priority-medium { background: #f39c12; }
+        .priority-low { background: #27ae60; }
+        
+        .task-status { 
+            padding: 4px 8px; 
+            border-radius: 12px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            color: white; 
+        }
+        .status-completed { background: #27ae60; }
+        .status-in-progress { background: #3498db; }
+        .status-pending { background: #95a5a6; }
+        
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 768px) {
+            .main-tabs {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="authOverlay" class="modal" style="display: flex;">
+        <div class="modal-content">
+            <h2 style="text-align: center; margin-bottom: 25px; color: #2c3e50;">
+                <i class="fas fa-lock" style="margin-right: 10px;"></i>Login to CRM
+            </h2>
+            
+            <div class="form-group">
+                <label><i class="fas fa-envelope" style="margin-right: 8px;"></i>Email</label>
+                <input type="email" id="loginEmail" value="admin@example.com" placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-key" style="margin-right: 8px;"></i>Password</label>
+                <input type="password" id="loginPassword" value="password123" placeholder="Enter your password">
+            </div>
+            
+            <button class="btn btn-primary" onclick="login()" style="width: 100%; margin: 25px 0;">
+                <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>Login
+            </button>
+            
+            <div id="loginMessage" style="text-align: center; color: #e74c3c; margin: 15px 0; padding: 10px; background: #fadbd8; border-radius: 8px; display: none;"></div>
+            
+            <p style="text-align: center; color: #7f8c8d; font-size: 14px;">
+                <i class="fas fa-info-circle" style="margin-right: 5px;"></i>
+                Demo: admin@example.com / password123
+            </p>
+        </div>
+    </div>
+
+    <div class="container" style="display: none;" id="mainContainer">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-home"></i> Real Estate CRM</h1>
+            <div id="userInfo" class="user-info" style="display: none;">
+                <span id="userName"></span>
+                <button onclick="logout()">
+                    <i class="fas fa-sign-out-alt" style="margin-right: 5px;"></i>Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <div class="main-tabs">
+            <div class="main-tab active" onclick="switchTab('dashboard')">
+                <i class="fas fa-chart-bar"></i>Dashboard
+            </div>
+            <div class="main-tab" onclick="switchTab('contacts')">
+                <i class="fas fa-users"></i>Contacts
+            </div>
+            <div class="main-tab" onclick="switchTab('tasks')">
+                <i class="fas fa-tasks"></i>Tasks
+            </div>
+            <!-- Admin tabs will be shown/hidden by JavaScript -->
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content active">
+            <h2><i class="fas fa-chart-bar" style="margin-right: 10px;"></i>Performance Dashboard</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalContacts">0</div>
+                    <div class="stat-label">Total Contacts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <div class="stat-label">Active Tasks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedTasks">0</div>
+                    <div class="stat-label">Completed Tasks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingTasks">0</div>
+                    <div class="stat-label">Pending Tasks</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin: 25px 0;">
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock" style="margin-right: 8px;"></i>Recent Tasks</h3>
+                    <div id="recentTasks">
+                        <p class="loading">Loading recent tasks...</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3><i class="fas fa-bolt" style="margin-right: 8px;"></i>Quick Actions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="switchTab('contacts')">
+                            <i class="fas fa-users" style="margin-right: 8px;"></i>View Contacts
+                        </button>
+                        <button class="btn btn-success" onclick="openModal('newContactModal')">
+                            <i class="fas fa-plus" style="margin-right: 8px;"></i>New Contact
+                        </button>
+                        <button class="btn btn-success" onclick="openModal('newTaskModal')">
+                            <i class="fas fa-tasks" style="margin-right: 8px;"></i>New Task
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contacts Tab -->
+        <div id="contactsTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-users" style="margin-right: 10px;"></i>Contacts</h2>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-primary" onclick="loadContacts()">
+                        <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                    </button>
+                    <button class="btn btn-success" onclick="openModal('newContactModal')">
+                        <i class="fas fa-plus" style="margin-right: 8px;"></i>Add Contact
+                    </button>
+                </div>
+            </div>
+            
+            <div id="contactsContainer">
+                <p class="loading">Loading contacts...</p>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasksTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-tasks" style="margin-right: 10px;"></i>Task Management</h2>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-primary" onclick="loadTasks()">
+                        <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                    </button>
+                    <button class="btn btn-success" onclick="openModal('newTaskModal')">
+                        <i class="fas fa-plus" style="margin-right: 8px;"></i>New Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task Filters -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <select id="taskStatusFilter" onchange="filterTasks()" class="form-group" style="width: auto; padding: 10px;">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                
+                <select id="taskPriorityFilter" onchange="filterTasks()" class="form-group" style="width: auto; padding: 10px;">
+                    <option value="">All Priorities</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+                
+                <select id="taskAgentFilter" onchange="filterTasks()" class="form-group" style="width: auto; padding: 10px; display: none;">
+                    <option value="">All Agents</option>
+                </select>
+            </div>
+            
+            <div id="tasksContainer">
+                <p class="loading">Loading tasks...</p>
+            </div>
+        </div>
+
+        <!-- Admin Tab -->
+        <div id="adminTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-crown" style="margin-right: 10px;"></i>Admin Dashboard</h2>
+                <button class="btn btn-primary" onclick="loadAdminData()">
+                    <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="adminTotalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="adminTotalContacts">0</div>
+                    <div class="stat-label">Total Contacts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="adminTotalTasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="adminCompletedTasks">0</div>
+                    <div class="stat-label">Completed Tasks</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="margin-top: 25px;">
+                <h3><i class="fas fa-users-cog" style="margin-right: 8px;"></i>User Management</h3>
+                <div id="adminUsersContainer">
+                    <p class="loading">Loading users...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agents Performance Tab -->
+        <div id="agentsPerformanceTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-chart-line" style="margin-right: 10px;"></i>Agents Performance Overview</h2>
+                <button class="btn btn-primary" onclick="loadAgentsPerformance()">
+                    <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                </button>
+            </div>
+
+            <div id="agentsPerformanceContainer">
+                <p class="loading">Loading agents performance data...</p>
+            </div>
+        </div>
+
+        <!-- Individual Agent Performance Detail Page -->
+        <div id="agentPerformanceDetailTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-user-tie" style="margin-right: 10px;"></i>Agent Performance: <span id="agentPerformanceDetailName"></span></h2>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-primary" onclick="loadAgentPerformanceDetail()">
+                        <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                    </button>
+                    <button class="btn btn-danger" onclick="switchToAgentsPerformance()">
+                        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Back to Agents
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="agentTodayContacts">0</div>
+                    <div class="stat-label">Contacts Added Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="agentTodayTasks">0</div>
+                    <div class="stat-label">Tasks Created Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="agentCompletedToday">0</div>
+                    <div class="stat-label">Tasks Completed Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="agentPendingTasks">0</div>
+                    <div class="stat-label">Pending Tasks</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 25px 0;">
+                <div class="stat-card">
+                    <h3><i class="fas fa-users" style="margin-right: 8px;"></i>Today's Contacts</h3>
+                    <div id="agentTodayContactsList">
+                        <p class="loading">Loading today's contacts...</p>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="viewAgentAllContacts()" style="width: 100%;">
+                            <i class="fas fa-list" style="margin-right: 8px;"></i>View All Contacts
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3><i class="fas fa-tasks" style="margin-right: 8px;"></i>Today's Tasks</h3>
+                    <div id="agentTodayTasksList">
+                        <p class="loading">Loading today's tasks...</p>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="viewAgentAllTasks()" style="width: 100%;">
+                            <i class="fas fa-list" style="margin-right: 8px;"></i>View All Tasks
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent's All Contacts Page -->
+        <div id="agentContactsDetailTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-users" style="margin-right: 10px;"></i>Agent's Contacts: <span id="agentContactsDetailName"></span></h2>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-primary" onclick="loadAgentContactsDetail()">
+                        <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                    </button>
+                    <button class="btn btn-danger" onclick="switchToAgentPerformanceDetail()">
+                        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Back to Performance
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contact Filters -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <select id="agentContactCategoryFilter" onchange="filterAgentContacts()" class="form-group" style="width: auto; padding: 10px;">
+                    <option value="">All Categories</option>
+                    <option value="Buyer">Buyer</option>
+                    <option value="Seller">Seller</option>
+                    <option value="Lead">Lead</option>
+                    <option value="Past Client">Past Client</option>
+                </select>
+                
+                <select id="agentContactStatusFilter" onchange="filterAgentContacts()" class="form-group" style="width: auto; padding: 10px;">
+                    <option value="">All Statuses</option>
+                    <option value="Potential">Potential</option>
+                    <option value="Active">Active</option>
+                    <option value="Dormant">Dormant</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+            
+            <div id="agentContactsDetailContainer">
+                <p class="loading">Loading contacts...</p>
+            </div>
+        </div>
+
+        <!-- Agent's All Tasks Page -->
+        <div id="agentTasksDetailTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fas fa-tasks" style="margin-right: 10px;"></i>Agent's Tasks: <span id="agentTasksDetailName"></span></h2>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="btn btn-primary" onclick="loadAgentTasksDetail()">
+                        <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>Refresh
+                    </button>
+                    <button class="btn btn-danger" onclick="switchToAgentPerformanceDetail()">
+                        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Back to Performance
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task Filters -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <select id="agentTaskStatusFilter" onchange="filterAgentTasks()" class="form-group" style="width: auto; padding: 10px;">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                
+                <select id="agentTaskPriorityFilter" onchange="filterAgentTasks()" class="form-group" style="width: auto; padding: 10px;">
+                    <option value="">All Priorities</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+            
+            <div id="agentTasksDetailContainer">
+                <p class="loading">Loading tasks...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Contact Modal -->
+    <div id="newContactModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-user-plus" style="margin-right: 10px;"></i>Add New Contact</h2>
+            <form id="newContactForm">
+                <div class="form-group">
+                    <label for="contactName"><i class="fas fa-user" style="margin-right: 8px;"></i>Full Name *</label>
+                    <input type="text" id="contactName" name="name" required placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label for="contactEmail"><i class="fas fa-envelope" style="margin-right: 8px;"></i>Email *</label>
+                    <input type="email" id="contactEmail" name="email" required placeholder="Enter email address">
+                </div>
+                <div class="form-group">
+                    <label for="contactPhone"><i class="fas fa-phone" style="margin-right: 8px;"></i>Phone *</label>
+                    <input type="tel" id="contactPhone" name="phone" required placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label for="contactCategory"><i class="fas fa-tag" style="margin-right: 8px;"></i>Category</label>
+                    <select id="contactCategory" name="category">
+                        <option value="">Select Category</option>
+                        <option value="Buyer">Buyer</option>
+                        <option value="Seller">Seller</option>
+                        <option value="Lead">Lead</option>
+                        <option value="Past Client">Past Client</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="contactCompany"><i class="fas fa-building" style="margin-right: 8px;"></i>Company</label>
+                    <input type="text" id="contactCompany" name="company" placeholder="Enter company name">
+                </div>
+                
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('newContactModal')">
+                        <i class="fas fa-times" style="margin-right: 8px;"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check" style="margin-right: 8px;"></i>Create Contact
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Task Modal -->
+    <div id="newTaskModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-plus" style="margin-right: 10px;"></i>Create New Task</h2>
+            <form id="newTaskForm">
+                <div class="form-group">
+                    <label for="taskTitle"><i class="fas fa-heading" style="margin-right: 8px;"></i>Title *</label>
+                    <input type="text" id="taskTitle" name="title" required placeholder="Enter task title">
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskDescription"><i class="fas fa-align-left" style="margin-right: 8px;"></i>Description</label>
+                    <textarea id="taskDescription" name="description" placeholder="Enter task description" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskContact"><i class="fas fa-user" style="margin-right: 8px;"></i>Related Contact *</label>
+                    <select id="taskContact" name="contact_id" required>
+                        <option value="">Select Contact</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskPriority"><i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>Priority</label>
+                    <select id="taskPriority" name="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskDueDate"><i class="fas fa-calendar" style="margin-right: 8px;"></i>Due Date</label>
+                    <input type="date" id="taskDueDate" name="due_date">
+                </div>
+                
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('newTaskModal')">
+                        <i class="fas fa-times" style="margin-right: 8px;"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check" style="margin-right: 8px;"></i>Create Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contact Details Modal -->
+    <div id="contactDetailsModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-user" style="margin-right: 10px;"></i>Contact Details</h2>
+            <div id="contactDetailsContent">
+                <!-- Contact details will be loaded here -->
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px;">
+                <button type="button" class="btn btn-danger" onclick="closeModal('contactDetailsModal')">
+                    <i class="fas fa-times" style="margin-right: 8px;"></i>Close
+                </button>
+                <button type="button" class="btn btn-primary" onclick="editContactFromDetails()">
+                    <i class="fas fa-edit" style="margin-right: 8px;"></i>Edit Contact
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Contact Modal -->
+    <div id="editContactModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-edit" style="margin-right: 10px;"></i>Edit Contact</h2>
+            <form id="editContactForm">
+                <input type="hidden" id="editContactId" name="id">
+                <div class="form-group">
+                    <label for="editContactName"><i class="fas fa-user" style="margin-right: 8px;"></i>Full Name *</label>
+                    <input type="text" id="editContactName" name="name" required placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label for="editContactEmail"><i class="fas fa-envelope" style="margin-right: 8px;"></i>Email *</label>
+                    <input type="email" id="editContactEmail" name="email" required placeholder="Enter email address">
+                </div>
+                <div class="form-group">
+                    <label for="editContactPhone"><i class="fas fa-phone" style="margin-right: 8px;"></i>Phone *</label>
+                    <input type="tel" id="editContactPhone" name="phone" required placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label for="editContactCategory"><i class="fas fa-tag" style="margin-right: 8px;"></i>Category</label>
+                    <select id="editContactCategory" name="category">
+                        <option value="">Select Category</option>
+                        <option value="Buyer">Buyer</option>
+                        <option value="Seller">Seller</option>
+                        <option value="Lead">Lead</option>
+                        <option value="Past Client">Past Client</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editContactCompany"><i class="fas fa-building" style="margin-right: 8px;"></i>Company</label>
+                    <input type="text" id="editContactCompany" name="company" placeholder="Enter company name">
+                </div>
+                <div class="form-group">
+                    <label for="editContactBudget"><i class="fas fa-money-bill" style="margin-right: 8px;"></i>Budget</label>
+                    <input type="text" id="editContactBudget" name="budget" placeholder="Enter budget">
+                </div>
+                <div class="form-group">
+                    <label for="editContactLocation"><i class="fas fa-map-marker" style="margin-right: 8px;"></i>Preferred Location</label>
+                    <input type="text" id="editContactLocation" name="preferred_location" placeholder="Enter preferred location">
+                </div>
+                <div class="form-group">
+                    <label for="editContactNotes"><i class="fas fa-sticky-note" style="margin-right: 8px;"></i>Notes</label>
+                    <textarea id="editContactNotes" name="notes" placeholder="Enter notes" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editContactStatus"><i class="fas fa-tag" style="margin-right: 8px;"></i>Status</label>
+                    <select id="editContactStatus" name="status">
+                        <option value="Potential">Potential</option>
+                        <option value="Active">Active</option>
+                        <option value="Dormant">Dormant</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('editContactModal')">
+                        <i class="fas fa-times" style="margin-right: 8px;"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check" style="margin-right: 8px;"></i>Update Contact
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editTaskModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-edit" style="margin-right: 10px;"></i>Edit Task</h2>
+            <form id="editTaskForm">
+                <input type="hidden" id="editTaskId" name="id">
+                <div class="form-group">
+                    <label for="editTaskTitle"><i class="fas fa-heading" style="margin-right: 8px;"></i>Title *</label>
+                    <input type="text" id="editTaskTitle" name="title" required placeholder="Enter task title">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editTaskDescription"><i class="fas fa-align-left" style="margin-right: 8px;"></i>Description</label>
+                    <textarea id="editTaskDescription" name="description" placeholder="Enter task description" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editTaskContact"><i class="fas fa-user" style="margin-right: 8px;"></i>Related Contact *</label>
+                    <select id="editTaskContact" name="contact_id" required>
+                        <option value="">Select Contact</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editTaskPriority"><i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>Priority</label>
+                    <select id="editTaskPriority" name="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskStatus"><i class="fas fa-tasks" style="margin-right: 8px;"></i>Status</label>
+                    <select id="editTaskStatus" name="status">
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editTaskDueDate"><i class="fas fa-calendar" style="margin-right: 8px;"></i>Due Date</label>
+                    <input type="date" id="editTaskDueDate" name="due_date">
+                </div>
+                
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('editTaskModal')">
+                        <i class="fas fa-times" style="margin-right: 8px;"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check" style="margin-right: 8px;"></i>Update Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+   
+    <script>
+    // ==================== CONFIGURATION ====================
+    const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+        ? 'http://127.0.0.1:5000/api' 
+        : '/api';
+
+    console.log("API Base URL:", API_BASE);
+
+    let currentUser = null;
+    let allTasks = [];
+    let allContacts = [];
+    let currentAgentId = null;
+    let currentAgentName = null;
+    let allAgentContacts = [];
+    let allAgentTasks = [];
+
+    // ==================== INITIALIZATION ====================
+    function initializeApp() {
+        console.log("🚀 Initializing Real Estate CRM...");
+        
+        // Set up event listeners for forms
+        setupEventListeners();
+        
+        // Initialize tabs
+        switchTab('dashboard');
+        
+        // Check authentication
+        checkAuth();
+    }
+
+    function setupEventListeners() {
+        // Login form
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        
+        if (loginEmail && loginPassword) {
+            loginEmail.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+            loginPassword.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+        }
+
+        // New Task Form
+        const newTaskForm = document.getElementById('newTaskForm');
+        if (newTaskForm) {
+            newTaskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                createTask();
+            });
+        }
+        
+        // New Contact Form
+        const newContactForm = document.getElementById('newContactForm');
+        if (newContactForm) {
+            newContactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                createContact();
+            });
+        }
+
+        // Edit Contact Form
+        const editContactForm = document.getElementById('editContactForm');
+        if (editContactForm) {
+            editContactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateContact();
+            });
+        }
+
+        // Edit Task Form
+        const editTaskForm = document.getElementById('editTaskForm');
+        if (editTaskForm) {
+            editTaskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateTask();
+            });
+        }
+    }
+
+    // ==================== AUTHENTICATION ====================
+    async function checkAuth() {
+        try {
+            console.log("🔐 Checking authentication...");
+            const response = await fetch(`${API_BASE}/auth/me`, {
+                credentials: 'include',
+                method: 'GET'
+            });
+            
+            console.log("Auth response status:", response.status);
+            
+            if (response.ok) {
+                const result = await response.json();
+                console.log("Auth result:", result);
+                
+                if (result.success) {
+                    currentUser = result.user;
+                    console.log("✅ User authenticated:", currentUser.name);
+                    updateUIForUserRole();
+                    hideAuthOverlay();
+                    return;
+                }
+            }
+            // If we get here, auth failed
+            console.log("❌ Authentication failed");
+            currentUser = null;
+            showAuthOverlay();
+            
+        } catch (error) {
+            console.error("Auth check error:", error);
+            currentUser = null;
+            showAuthOverlay();
+        }
+    }
+
+    function updateUIForUserRole() {
+        console.log("🔄 Updating UI for user role...");
+        const userInfo = document.getElementById('userInfo');
+        const userName = document.getElementById('userName');
+        const mainContainer = document.getElementById('mainContainer');
+        const agentFilter = document.getElementById('taskAgentFilter');
+        const mainTabs = document.querySelector('.main-tabs');
+        
+        if (currentUser) {
+            console.log("👤 User found:", currentUser.name);
+            if (userInfo) userInfo.style.display = 'flex';
+            if (userName) userName.textContent = `Welcome, ${currentUser.name} (${currentUser.role})`;
+            if (mainContainer) mainContainer.style.display = 'block';
+            
+            // Clear existing tabs and rebuild based on user role
+            if (mainTabs) {
+                // Keep only the basic tabs first
+                const basicTabs = Array.from(mainTabs.children).filter(tab => 
+                    tab.getAttribute('onclick') && 
+                    ['dashboard', 'contacts', 'tasks'].some(tabName => 
+                        tab.getAttribute('onclick').includes(`switchTab('${tabName}')`)
+                    )
+                );
+                
+                // Clear and re-add basic tabs
+                mainTabs.innerHTML = '';
+                basicTabs.forEach(tab => mainTabs.appendChild(tab));
+                
+                // Add admin tabs if user is admin
+                if (currentUser.role === 'admin') {
+                    console.log("👑 Admin user detected - adding admin tabs");
+                    
+                    const adminTab = document.createElement('div');
+                    adminTab.className = 'main-tab';
+                    adminTab.setAttribute('onclick', "switchTab('admin')");
+                    adminTab.innerHTML = '<i class="fas fa-crown"></i>Admin';
+                    mainTabs.appendChild(adminTab);
+                    
+                    const agentsPerformanceTab = document.createElement('div');
+                    agentsPerformanceTab.className = 'main-tab';
+                    agentsPerformanceTab.setAttribute('onclick', "switchTab('agentsPerformance')");
+                    agentsPerformanceTab.innerHTML = '<i class="fas fa-chart-line"></i>Agents Performance';
+                    mainTabs.appendChild(agentsPerformanceTab);
+                    
+                    if (agentFilter) {
+                        agentFilter.style.display = 'block';
+                    }
+                } else {
+                    console.log("👨‍💼 Agent user detected - no admin tabs");
+                    if (agentFilter) {
+                        agentFilter.style.display = 'none';
+                    }
+                }
+            }
+            
+            // Load data for current tab
+            loadData();
+        } else {
+            console.log("❌ No user found");
+            if (userInfo) userInfo.style.display = 'none';
+            if (mainContainer) mainContainer.style.display = 'none';
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const messageDiv = document.getElementById('loginMessage');
+        
+        console.log("🔐 Attempting login for:", email);
+        
+        if (!email || !password) {
+            showLoginMessage('Please enter both email and password', messageDiv);
+            return;
+        }
+        
+        messageDiv.textContent = '';
+        messageDiv.style.display = 'none';
+        
+        try {
+            const response = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email, password }),
+                credentials: 'include'
+            });
+            
+            console.log("Login response status:", response.status);
+            const result = await response.json();
+            console.log("Login result:", result);
+            
+            if (result.success) {
+                currentUser = result.user;
+                console.log("✅ Login successful for:", currentUser.name);
+                updateUIForUserRole();
+                hideAuthOverlay();
+                
+                // Clear password field
+                document.getElementById('loginPassword').value = '';
+            } else {
+                showLoginMessage('Login failed: ' + (result.error || 'Invalid credentials'), messageDiv);
+            }
+        } catch (error) {
+            console.error("Login error:", error);
+            showLoginMessage('Network error: ' + error.message, messageDiv);
+        }
+    }
+
+    function showLoginMessage(message, messageDiv) {
+        if (messageDiv) {
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+        } else {
+            alert(message);
+        }
+    }
+
+    async function logout() {
+        try {
+            console.log("🚪 Logging out...");
+            
+            // Clear all cookies
+            document.cookie.split(";").forEach(function(c) {
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+            });
+            
+            currentUser = null;
+            
+            // Call logout API
+            await fetch(`${API_BASE}/auth/logout`, { 
+                method: 'POST',
+                credentials: 'include'
+            });
+            
+            // Reload the page
+            window.location.reload();
+            
+        } catch (error) {
+            console.error("Logout error:", error);
+            window.location.reload();
+        }
+    }
+
+    function showAuthOverlay() {
+        console.log("🔐 Showing auth overlay");
+        const authOverlay = document.getElementById('authOverlay');
+        if (authOverlay) {
+            authOverlay.style.display = 'flex';
+        }
+    }
+
+    function hideAuthOverlay() {
+        console.log("🔐 Hiding auth overlay");
+        const authOverlay = document.getElementById('authOverlay');
+        if (authOverlay) {
+            authOverlay.style.display = 'none';
+        }
+    }
+
+    // ==================== TAB MANAGEMENT ====================
+    function switchTab(tabName) {
+        console.log("📁 Switching to tab:", tabName);
+        
+        // Don't switch tabs if not authenticated
+        if (!currentUser && tabName !== 'dashboard') {
+            showAuthOverlay();
+            return;
+        }
+        
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Deactivate all tab buttons
+        document.querySelectorAll('.main-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Activate selected tab content
+        const tabElement = document.getElementById(tabName + 'Tab');
+        if (tabElement) {
+            tabElement.classList.add('active');
+            console.log("✅ Activated tab:", tabName + 'Tab');
+        } else {
+            console.log("❌ Tab element not found:", tabName + 'Tab');
+            return;
+        }
+        
+        // Activate selected tab button
+        const tabButtons = document.querySelectorAll('.main-tab');
+        let foundButton = false;
+        tabButtons.forEach(tab => {
+            if (tab.getAttribute('onclick') && tab.getAttribute('onclick').includes(`switchTab('${tabName}')`)) {
+                tab.classList.add('active');
+                foundButton = true;
+                console.log("✅ Activated tab button for:", tabName);
+            }
+        });
+        
+        if (!foundButton) {
+            console.log("❌ Tab button not found for:", tabName);
+        }
+        
+        // Load data for this specific tab ONLY
+        loadTabData(tabName);
+    }
+
+    // NEW: Simple function to load data for specific tab
+    function loadTabData(tabName) {
+        console.log("📊 Loading data for tab:", tabName);
+        
+        switch(tabName) {
+            case 'dashboard':
+                loadDashboard();
+                break;
+            case 'contacts':
+                loadContacts();
+                break;
+            case 'tasks':
+                loadTasks();
+                break;
+            case 'admin':
+                loadAdminData();
+                break;
+            case 'agentsPerformance':
+                console.log("🎯 Loading agents performance data");
+                loadAgentsPerformance();
+                break;
+            case 'agentPerformanceDetail':
+                loadAgentPerformanceDetail();
+                break;
+            case 'agentContactsDetail':
+                loadAgentContactsDetail();
+                break;
+            case 'agentTasksDetail':
+                loadAgentTasksDetail();
+                break;
+            default:
+                console.log("❌ Unknown tab name:", tabName);
+        }
+    }
+
+    // SIMPLIFIED loadData function - remove any recursive calls
+    function loadData() {
+        if (!currentUser) {
+            console.log("Not authenticated, skipping data load");
+            return;
+        }
+        
+        // Get the active tab
+        const activeTab = document.querySelector('.tab-content.active');
+        
+        if (activeTab) {
+            const tabId = activeTab.id;
+            console.log("📊 Auto-loading data for active tab:", tabId);
+            
+            // Extract tab name from ID (remove 'Tab' suffix)
+            const tabName = tabId.replace('Tab', '');
+            loadTabData(tabName);
+        } else {
+            console.log("❌ No active tab found for auto-loading");
+        }
+    }
+
+    // ==================== MODAL FUNCTIONS ====================
+    function openModal(id) {
+        console.log("📦 Opening modal:", id);
+        if (id === 'newTaskModal' || id === 'editTaskModal') {
+            loadContactsForTaskModal(id);
+        }
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closeModal(id) {
+        console.log("📦 Closing modal:", id);
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        if (id === 'newTaskModal') {
+            document.getElementById('newTaskForm').reset();
+        }
+        if (id === 'newContactModal') {
+            document.getElementById('newContactForm').reset();
+        }
+    }
+
+    // ==================== DASHBOARD FUNCTIONS ====================
+    async function loadDashboard() {
+        try {
+            console.log("📈 Loading dashboard data...");
+            const [contactsResponse, tasksResponse] = await Promise.all([
+                fetch(`${API_BASE}/contacts`, { credentials: 'include' }),
+                fetch(`${API_BASE}/tasks`, { credentials: 'include' })
+            ]);
+            
+            const contactsResult = await contactsResponse.json();
+            const tasksResult = await tasksResponse.json();
+            
+            if (contactsResult.success) {
+                document.getElementById('totalContacts').textContent = contactsResult.count;
+            }
+            
+            if (tasksResult.success) {
+                document.getElementById('totalTasks').textContent = tasksResult.count;
+                const completedTasks = tasksResult.data.filter(task => task.status === 'Completed').length;
+                const pendingTasks = tasksResult.data.filter(task => task.status === 'Pending').length;
+                
+                document.getElementById('completedTasks').textContent = completedTasks;
+                document.getElementById('pendingTasks').textContent = pendingTasks;
+                
+                updateRecentTasks(tasksResult.data);
+            }
+            
+        } catch (error) {
+            console.error('Dashboard error:', error);
+        }
+    }
+
+    function updateRecentTasks(tasks) {
+        const container = document.getElementById('recentTasks');
+        if (!container) return;
+        
+        const recentTasks = tasks.slice(0, 5);
+        
+        if (recentTasks.length === 0) {
+            container.innerHTML = '<div class="empty-state">No tasks yet</div>';
+            return;
+        }
+        
+        let html = '<div style="display: grid; gap: 12px;">';
+        recentTasks.forEach((task, index) => {
+            const dueDate = task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No due date';
+            const agentInfo = task.agent_name ? ` • By: ${task.agent_name}` : '';
+            
+            html += `
+                <div style="display: flex; justify-content: space-between; padding: 15px; background: #f8f9fa; border-radius: 8px; align-items: center;">
+                    <div>
+                        <strong>${task.title}</strong>
+                        <div style="color: #7f8c8d; font-size: 14px;">
+                            ${task.contact_name} • 
+                            <span class="task-priority priority-${task.priority.toLowerCase()}">${task.priority}</span> •
+                            <span class="task-status status-${task.status.toLowerCase().replace(' ', '-')}">${task.status}</span>
+                            ${agentInfo}
+                        </div>
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 14px; text-align: right;">
+                        <small>Due: ${dueDate}</small>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    // ==================== CONTACTS FUNCTIONS ====================
+    async function loadContacts() {
+        try {
+            const response = await fetch(`${API_BASE}/contacts`, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                allContacts = result.data;
+                displayContacts();
+            } else {
+                document.getElementById('contactsContainer').innerHTML = '<div class="empty-state">Error loading contacts</div>';
+            }
+        } catch (error) {
+            document.getElementById('contactsContainer').innerHTML = '<div class="empty-state">Network error</div>';
+        }
+    }
+
+    function displayContacts() {
+        const container = document.getElementById('contactsContainer');
+        if (!container) return;
+        
+        if (allContacts.length === 0) {
+            container.innerHTML = '<div class="empty-state">No contacts found</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 15px;">';
+        allContacts.forEach(contact => {
+            html += `
+                <div style="display: flex; justify-content: space-between; padding: 20px; background: #f8f9fa; border-radius: 8px; align-items: center;">
+                    <div style="flex: 1;">
+                        <strong>${contact.name}</strong>
+                        <div style="color: #7f8c8d; font-size: 14px;">${contact.email} • ${contact.phone}</div>
+                        <div style="color: #7f8c8d; font-size: 14px;">${contact.category} • ${contact.company || 'No company'}</div>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-primary" onclick="viewContactDetails(${contact.id})">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                        <button class="btn btn-success" onclick="editContact(${contact.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-primary" onclick="viewContactTasks(${contact.id}, '${contact.name}')">
+                            <i class="fas fa-tasks"></i> Tasks
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    async function createContact() {
+        const formData = {
+            name: document.getElementById('contactName').value,
+            email: document.getElementById('contactEmail').value,
+            phone: document.getElementById('contactPhone').value,
+            category: document.getElementById('contactCategory').value,
+            company: document.getElementById('contactCompany').value
+        };
+        
+        try {
+            const response = await fetch(`${API_BASE}/contacts`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData),
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Contact created successfully!');
+                closeModal('newContactModal');
+                loadContacts();
+                loadDashboard();
+            } else {
+                alert('Error creating contact: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    async function viewContactDetails(contactId) {
+        try {
+            const response = await fetch(`${API_BASE}/contacts/${contactId}`, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                const contact = result.data;
+                const detailsContent = document.getElementById('contactDetailsContent');
+                
+                detailsContent.innerHTML = `
+                    <div style="display: grid; gap: 15px;">
+                        <div><strong>Name:</strong> ${contact.name}</div>
+                        <div><strong>Email:</strong> ${contact.email}</div>
+                        <div><strong>Phone:</strong> ${contact.phone}</div>
+                        <div><strong>Category:</strong> ${contact.category || 'Not specified'}</div>
+                        <div><strong>Company:</strong> ${contact.company || 'Not specified'}</div>
+                        <div><strong>Budget:</strong> ${contact.budget || 'Not specified'}</div>
+                        <div><strong>Preferred Location:</strong> ${contact.preferred_location || 'Not specified'}</div>
+                        <div><strong>Notes:</strong> ${contact.notes || 'No notes'}</div>
+                        <div><strong>Status:</strong> ${contact.status || 'Potential'}</div>
+                        <div><strong>Created:</strong> ${new Date(contact.created_date).toLocaleDateString()}</div>
+                    </div>
+                `;
+                
+                openModal('contactDetailsModal');
+            } else {
+                alert('Error loading contact details: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    async function editContact(contactId) {
+        try {
+            const response = await fetch(`${API_BASE}/contacts/${contactId}`, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                const contact = result.data;
+                
+                document.getElementById('editContactId').value = contact.id;
+                document.getElementById('editContactName').value = contact.name;
+                document.getElementById('editContactEmail').value = contact.email;
+                document.getElementById('editContactPhone').value = contact.phone;
+                document.getElementById('editContactCategory').value = contact.category || '';
+                document.getElementById('editContactCompany').value = contact.company || '';
+                document.getElementById('editContactBudget').value = contact.budget || '';
+                document.getElementById('editContactLocation').value = contact.preferred_location || '';
+                document.getElementById('editContactNotes').value = contact.notes || '';
+                document.getElementById('editContactStatus').value = contact.status || 'Potential';
+                
+                openModal('editContactModal');
+            } else {
+                alert('Error loading contact for editing: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    function editContactFromDetails() {
+        closeModal('contactDetailsModal');
+        const contactId = document.getElementById('editContactId').value;
+        if (contactId) {
+            editContact(contactId);
+        }
+    }
+
+    async function updateContact() {
+        const formData = {
+            id: document.getElementById('editContactId').value,
+            name: document.getElementById('editContactName').value,
+            email: document.getElementById('editContactEmail').value,
+            phone: document.getElementById('editContactPhone').value,
+            category: document.getElementById('editContactCategory').value,
+            company: document.getElementById('editContactCompany').value,
+            budget: document.getElementById('editContactBudget').value,
+            preferred_location: document.getElementById('editContactLocation').value,
+            notes: document.getElementById('editContactNotes').value,
+            status: document.getElementById('editContactStatus').value
+        };
+        
+        try {
+            const response = await fetch(`${API_BASE}/contacts/${formData.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData),
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Contact updated successfully!');
+                closeModal('editContactModal');
+                loadContacts();
+            } else {
+                alert('Error updating contact: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    function viewContactTasks(contactId, contactName) {
+        alert(`Would view tasks for: ${contactName} (ID: ${contactId})\n\nThis detailed view will be implemented in the next update!`);
+        switchTab('tasks');
+    }
+
+    // ==================== TASK FUNCTIONS ====================
+    async function loadTasks() {
+        try {
+            const response = await fetch(`${API_BASE}/tasks`, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                allTasks = result.data;
+                
+                if (currentUser && currentUser.role === 'admin') {
+                    await loadAgentsForFilter();
+                }
+                
+                displayTasks();
+            } else {
+                document.getElementById('tasksContainer').innerHTML = '<div class="empty-state">Error loading tasks</div>';
+            }
+        } catch (error) {
+            document.getElementById('tasksContainer').innerHTML = '<div class="empty-state">Network error loading tasks</div>';
+        }
+    }
+
+    async function loadAgentsForFilter() {
+        try {
+            const response = await fetch(`${API_BASE}/admin/users`, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            const agentFilter = document.getElementById('taskAgentFilter');
+            
+            if (result.success && agentFilter) {
+                agentFilter.style.display = 'block';
+                agentFilter.innerHTML = '<option value="">All Agents</option>';
+                
+                result.data.forEach(user => {
+                    if (user.role === 'agent' && user.is_active) {
+                        const option = document.createElement('option');
+                        option.value = user.id;
+                        option.textContent = user.name;
+                        agentFilter.appendChild(option);
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading agents for filter:', error);
+        }
+    }
+
+    function displayTasks() {
+        const container = document.getElementById('tasksContainer');
+        if (!container) return;
+        
+        const statusFilter = document.getElementById('taskStatusFilter').value;
+        const priorityFilter = document.getElementById('taskPriorityFilter').value;
+        const agentFilter = document.getElementById('taskAgentFilter');
+        const selectedAgentId = agentFilter ? agentFilter.value : '';
+        
+        let filteredTasks = allTasks;
+        
+        if (statusFilter) {
+            filteredTasks = filteredTasks.filter(task => task.status === statusFilter);
+        }
+        
+        if (priorityFilter) {
+            filteredTasks = filteredTasks.filter(task => task.priority === priorityFilter);
+        }
+        
+        if (selectedAgentId && currentUser && currentUser.role === 'admin') {
+            filteredTasks = filteredTasks.filter(task => {
+                const selectedOption = agentFilter.options[agentFilter.selectedIndex];
+                const selectedAgentName = selectedOption.text;
+                return task.agent_name === selectedAgentName;
+            });
+        }
+        
+        if (filteredTasks.length === 0) {
+            container.innerHTML = '<div class="empty-state">No tasks found</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 15px;">';
+        filteredTasks.forEach(task => {
+            const dueDate = task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No due date';
+            const agentInfo = task.agent_name ? `<div style="font-size: 12px; color: #7f8c8d;"><i class="fas fa-user-tie"></i> ${task.agent_name}</div>` : '';
+            
+            html += `
+                <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 10px;">
+                        <div style="flex: 1;">
+                            <strong>${task.title}</strong>
+                            <div style="color: #7f8c8d; font-size: 14px; margin-top: 5px;">${task.description || 'No description'}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="task-priority priority-${task.priority.toLowerCase()}">${task.priority}</span>
+                            <span class="task-status status-${task.status.toLowerCase().replace(' ', '-')}" style="margin-left: 5px;">${task.status}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #7f8c8d;">
+                        <div>
+                            <i class="fas fa-user"></i> ${task.contact_name}
+                            ${agentInfo}
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <div>Due: ${dueDate}</div>
+                            <button class="btn btn-success" onclick="editTask(${task.id})" style="padding: 6px 12px; font-size: 12px;">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function filterTasks() {
+        displayTasks();
+    }
+
+    async function loadContactsForTaskModal(modalType) {
+        try {
+            const response = await fetch(`${API_BASE}/contacts`, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            const select = document.getElementById(modalType === 'newTaskModal' ? 'taskContact' : 'editTaskContact');
+            
+            if (select) {
+                select.innerHTML = '<option value="">Select Contact</option>';
+                
+                if (result.success) {
+                    result.data.forEach(contact => {
+                        const option = document.createElement('option');
+                        option.value = contact.id;
+                        option.textContent = `${contact.name} (${contact.email})`;
+                        select.appendChild(option);
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error loading contacts for modal:', error);
+        }
+    }
+
+    async function createTask() {
+        const formData = {
+            title: document.getElementById('taskTitle').value,
+            description: document.getElementById('taskDescription').value,
+            contact_id: parseInt(document.getElementById('taskContact').value),
+            priority: document.getElementById('taskPriority').value,
+            due_date: document.getElementById('taskDueDate').value
+        };
+        
+        try {
+            const response = await fetch(`${API_BASE}/tasks`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData),
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Task created successfully!');
+                closeModal('newTaskModal');
+                loadTasks();
+                loadDashboard();
+            } else {
+                alert('Error creating task: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    async function editTask(taskId) {
+        try {
+            const task = allTasks.find(t => t.id === taskId);
+            
+            if (task) {
+                document.getElementById('editTaskId').value = task.id;
+                document.getElementById('editTaskTitle').value = task.title;
+                document.getElementById('editTaskDescription').value = task.description || '';
+                document.getElementById('editTaskPriority').value = task.priority;
+                document.getElementById('editTaskStatus').value = task.status;
+                
+                if (task.due_date) {
+                    const dueDate = new Date(task.due_date).toISOString().split('T')[0];
+                    document.getElementById('editTaskDueDate').value = dueDate;
+                } else {
+                    document.getElementById('editTaskDueDate').value = '';
+                }
+                
+                await loadContactsForTaskModal('editTaskModal');
+                document.getElementById('editTaskContact').value = task.contact_id;
+                
+                openModal('editTaskModal');
+            } else {
+                alert('Task not found');
+            }
+        } catch (error) {
+            alert('Error loading task for editing: ' + error.message);
+        }
+    }
+
+    async function updateTask() {
+        const formData = {
+            title: document.getElementById('editTaskTitle').value,
+            description: document.getElementById('editTaskDescription').value,
+            contact_id: parseInt(document.getElementById('editTaskContact').value),
+            priority: document.getElementById('editTaskPriority').value,
+            status: document.getElementById('editTaskStatus').value,
+            due_date: document.getElementById('editTaskDueDate').value
+        };
+        
+        const taskId = document.getElementById('editTaskId').value;
+        
+        try {
+            const response = await fetch(`${API_BASE}/tasks/${taskId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData),
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Task updated successfully!');
+                closeModal('editTaskModal');
+                loadTasks();
+                loadDashboard();
+            } else {
+                alert('Error updating task: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    // ==================== ADMIN FUNCTIONS ====================
+    async function loadAdminData() {
+        try {
+            console.log("Loading admin data...");
+            
+            const [statsResponse, usersResponse] = await Promise.all([
+                fetch(`${API_BASE}/admin/stats`, { credentials: 'include' }),
+                fetch(`${API_BASE}/admin/users`, { credentials: 'include' })
+            ]);
+            
+            console.log("Admin stats response:", statsResponse.status);
+            console.log("Admin users response:", usersResponse.status);
+            
+            if (statsResponse.status === 403 || usersResponse.status === 403) {
+                document.getElementById('adminTab').innerHTML = '<div class="empty-state">Admin access required</div>';
+                return;
+            }
+            
+            const statsResult = await statsResponse.json();
+            const usersResult = await usersResponse.json();
+            
+            console.log("Admin stats result:", statsResult);
+            console.log("Admin users result:", usersResult);
+            
+            if (statsResult.success) {
+                document.getElementById('adminTotalUsers').textContent = statsResult.data.total_users || 0;
+                document.getElementById('adminTotalContacts').textContent = statsResult.data.total_contacts || 0;
+                document.getElementById('adminTotalTasks').textContent = statsResult.data.total_tasks || 0;
+                document.getElementById('adminCompletedTasks').textContent = statsResult.data.completed_tasks || 0;
+            } else {
+                console.error("Admin stats error:", statsResult.error);
+            }
+            
+            if (usersResult.success) {
+                displayAdminUsers(usersResult.data);
+            } else {
+                console.error("Admin users error:", usersResult.error);
+                document.getElementById('adminUsersContainer').innerHTML = '<div class="empty-state">Error loading users</div>';
+            }
+            
+        } catch (error) {
+            console.error('Admin data error:', error);
+            document.getElementById('adminUsersContainer').innerHTML = '<div class="empty-state">Network error loading admin data</div>';
+        }
+    }
+
+    function displayAdminUsers(users) {
+        const container = document.getElementById('adminUsersContainer');
+        if (!container) return;
+        
+        if (users.length === 0) {
+            container.innerHTML = '<div class="empty-state">No users found</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 10px;">';
+        users.forEach(user => {
+            html += `
+                <div style="display: flex; justify-content: space-between; padding: 15px; background: #f8f9fa; border-radius: 8px; align-items: center;">
+                    <div>
+                        <strong>${user.name}</strong>
+                        <div style="color: #7f8c8d; font-size: 14px;">${user.email} • 
+                            <span class="badge badge-${user.role}">${user.role}</span> •
+                            <span class="status-${user.is_active ? 'active' : 'inactive'}">${user.is_active ? 'Active' : 'Inactive'}</span>
+                        </div>
+                    </div>
+                    <div style="text-align: right; font-size: 14px; color: #7f8c8d;">
+                        Contacts: ${user.total_contacts || 0}<br>
+                        Tasks: ${user.total_tasks || 0}
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    // ==================== AGENTS PERFORMANCE FUNCTIONS ====================
+    async function loadAgentsPerformance() {
+        console.log("🎯 Loading agents performance data...");
+        const container = document.getElementById('agentsPerformanceContainer');
+        if (!container) {
+            console.log("❌ Agents performance container not found!");
+            return;
+        }
+        
+        container.innerHTML = '<p class="loading">Loading agents performance data...</p>';
+        
+        try {
+            const response = await fetch(`${API_BASE}/agents/performance`, {
+                credentials: 'include'
+            });
+            
+            console.log("Agents performance API response status:", response.status);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log("Agents performance API result:", result);
+            
+            if (result.success) {
+                console.log("✅ Agents performance data loaded successfully");
+                displayAgentsPerformance(result.data);
+            } else {
+                console.log("❌ Agents performance API error:", result.error);
+                container.innerHTML = '<div class="empty-state">Error loading agents performance: ' + (result.error || 'Unknown error') + '</div>';
+            }
+        } catch (error) {
+            console.log("❌ Agents performance network error:", error);
+            container.innerHTML = '<div class="empty-state">Network error loading agents performance: ' + error.message + '</div>';
+        }
+    }
+
+    function displayAgentsPerformance(agents) {
+        console.log("📊 Displaying agents performance data:", agents);
+        
+        const container = document.getElementById('agentsPerformanceContainer');
+        if (!container) return;
+        
+        if (!agents || agents.length === 0) {
+            container.innerHTML = '<div class="empty-state">No active agents found</div>';
+            return;
+        }
+
+        let html = `
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Agent Name</th>
+                            <th>Email</th>
+                            <th style="text-align: center;">Total Contacts</th>
+                            <th style="text-align: center;">Total Tasks</th>
+                            <th style="text-align: center;">Completed Tasks</th>
+                            <th style="text-align: center;">Pending Tasks</th>
+                            <th style="text-align: center;">Today's Contacts</th>
+                            <th style="text-align: center;">Today's Tasks</th>
+                            <th style="text-align: center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        agents.forEach(agent => {
+            html += `
+                <tr>
+                    <td><strong>${agent.name}</strong></td>
+                    <td>${agent.email}</td>
+                    <td style="text-align: center;">${agent.total_contacts || 0}</td>
+                    <td style="text-align: center;">${agent.total_tasks || 0}</td>
+                    <td style="text-align: center;">
+                        <span style="color: #27ae60; font-weight: 600;">${agent.completed_tasks || 0}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="color: #e74c3c; font-weight: 600;">${agent.pending_tasks || 0}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="color: #3498db; font-weight: 600;">${agent.today_contacts || 0}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="color: #3498db; font-weight: 600;">${agent.today_tasks || 0}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn btn-primary" onclick="viewAgentPerformanceDetail(${agent.id}, '${agent.name.replace(/'/g, "\\'")}')" style="padding: 8px 12px;">
+                            <i class="fas fa-chart-bar"></i> View Details
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+        container.innerHTML = html;
+    }
+
+    function viewAgentPerformanceDetail(agentId, agentName) {
+        console.log("👤 Viewing agent performance detail:", agentId, agentName);
+        
+        currentAgentId = agentId;
+        currentAgentName = agentName;
+        
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.querySelectorAll('.main-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.getElementById('agentPerformanceDetailTab').classList.add('active');
+        document.getElementById('agentPerformanceDetailName').textContent = agentName;
+        
+        loadAgentPerformanceDetail();
+    }
+
+    async function loadAgentPerformanceDetail() {
+        if (!currentAgentId) {
+            console.log("❌ No current agent ID set");
+            return;
+        }
+        
+        console.log("📈 Loading agent performance detail for:", currentAgentId);
+        
+        try {
+            const response = await fetch(`${API_BASE}/agents/${currentAgentId}/dashboard`, {
+                credentials: 'include'
+            });
+            
+            console.log("Agent dashboard API response status:", response.status);
+            
+            const result = await response.json();
+            console.log("Agent dashboard API result:", result);
+            
+            if (result.success) {
+                const data = result.data;
+                console.log("Agent dashboard data:", data);
+                
+                document.getElementById('agentTodayContacts').textContent = data.stats.today_contacts || 0;
+                document.getElementById('agentTodayTasks').textContent = data.stats.today_tasks || 0;
+                document.getElementById('agentCompletedToday').textContent = data.stats.completed_today || 0;
+                document.getElementById('agentPendingTasks').textContent = data.stats.pending_tasks || 0;
+                
+                displayTodayContacts(data.today_contacts);
+                displayTodayTasks(data.today_tasks);
+                
+            } else {
+                alert('Error loading agent performance: ' + result.error);
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    }
+
+    function displayTodayContacts(contacts) {
+        const container = document.getElementById('agentTodayContactsList');
+        if (!container) return;
+        
+        if (!contacts || contacts.length === 0) {
+            container.innerHTML = '<div class="empty-state">No contacts added today</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 10px;">';
+        contacts.forEach(contact => {
+            html += `
+                <div style="display: flex; justify-content: space-between; padding: 12px; background: #f8f9fa; border-radius: 6px; align-items: center;">
+                    <div>
+                        <strong>${contact.name}</strong>
+                        <div style="color: #7f8c8d; font-size: 12px;">${contact.email} • ${contact.category || 'No category'}</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="viewContactDetails(${contact.id})" style="padding: 4px 8px; font-size: 12px;">
+                        <i class="fas fa-eye"></i> Details
+                    </button>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function displayTodayTasks(tasks) {
+        const container = document.getElementById('agentTodayTasksList');
+        if (!container) return;
+        
+        if (!tasks || tasks.length === 0) {
+            container.innerHTML = '<div class="empty-state">No tasks created today</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 10px;">';
+        tasks.forEach(task => {
+            html += `
+                <div style="padding: 12px; background: #f8f9fa; border-radius: 6px;">
+                    <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 8px;">
+                        <div style="flex: 1;">
+                            <strong>${task.title}</strong>
+                            <div style="color: #7f8c8d; font-size: 12px;">${task.contact_name}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="task-priority priority-${task.priority.toLowerCase()}" style="font-size: 10px;">${task.priority}</span>
+                            <span class="task-status status-${task.status.toLowerCase().replace(' ', '-')}" style="font-size: 10px; margin-left: 4px;">${task.status}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #7f8c8d;">
+                        <div>${task.description || 'No description'}</div>
+                        <button class="btn btn-primary" onclick="editTask(${task.id})" style="padding: 4px 8px; font-size: 12px;">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function viewAgentAllContacts() {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.getElementById('agentContactsDetailTab').classList.add('active');
+        document.getElementById('agentContactsDetailName').textContent = currentAgentName;
+        
+        loadAgentContactsDetail();
+    }
+
+    async function loadAgentContactsDetail() {
+        if (!currentAgentId) return;
+        
+        try {
+            const categoryFilter = document.getElementById('agentContactCategoryFilter').value;
+            const statusFilter = document.getElementById('agentContactStatusFilter').value;
+            
+            let url = `${API_BASE}/agents/${currentAgentId}/contacts`;
+            const params = new URLSearchParams();
+            
+            if (categoryFilter) params.append('category', categoryFilter);
+            if (statusFilter) params.append('status', statusFilter);
+            
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
+            
+            const response = await fetch(url, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                allAgentContacts = result.data;
+                displayAgentContactsDetail();
+            } else {
+                document.getElementById('agentContactsDetailContainer').innerHTML = '<div class="empty-state">Error loading contacts</div>';
+            }
+        } catch (error) {
+            document.getElementById('agentContactsDetailContainer').innerHTML = '<div class="empty-state">Network error loading contacts</div>';
+        }
+    }
+
+    function displayAgentContactsDetail() {
+        const container = document.getElementById('agentContactsDetailContainer');
+        if (!container) return;
+        
+        if (allAgentContacts.length === 0) {
+            container.innerHTML = '<div class="empty-state">No contacts found</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 15px;">';
+        allAgentContacts.forEach(contact => {
+            html += `
+                <div style="display: flex; justify-content: space-between; padding: 20px; background: #f8f9fa; border-radius: 8px; align-items: center;">
+                    <div style="flex: 1;">
+                        <strong>${contact.name}</strong>
+                        <div style="color: #7f8c8d; font-size: 14px;">${contact.email} • ${contact.phone}</div>
+                        <div style="color: #7f8c8d; font-size: 14px;">
+                            ${contact.category || 'No category'} • 
+                            <span class="status-${contact.status?.toLowerCase() || 'potential'}">${contact.status || 'Potential'}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-primary" onclick="viewContactDetails(${contact.id})">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                        <button class="btn btn-success" onclick="editContact(${contact.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function filterAgentContacts() {
+        loadAgentContactsDetail();
+    }
+
+    function viewAgentAllTasks() {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.getElementById('agentTasksDetailTab').classList.add('active');
+        document.getElementById('agentTasksDetailName').textContent = currentAgentName;
+        
+        loadAgentTasksDetail();
+    }
+
+    async function loadAgentTasksDetail() {
+        if (!currentAgentId) return;
+        
+        try {
+            const statusFilter = document.getElementById('agentTaskStatusFilter').value;
+            const priorityFilter = document.getElementById('agentTaskPriorityFilter').value;
+            
+            let url = `${API_BASE}/agents/${currentAgentId}/tasks`;
+            const params = new URLSearchParams();
+            
+            if (statusFilter) params.append('status', statusFilter);
+            if (priorityFilter) params.append('priority', priorityFilter);
+            
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
+            
+            const response = await fetch(url, {
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                allAgentTasks = result.data;
+                displayAgentTasksDetail();
+            } else {
+                document.getElementById('agentTasksDetailContainer').innerHTML = '<div class="empty-state">Error loading tasks</div>';
+            }
+        } catch (error) {
+            document.getElementById('agentTasksDetailContainer').innerHTML = '<div class="empty-state">Network error loading tasks</div>';
+        }
+    }
+
+    function displayAgentTasksDetail() {
+        const container = document.getElementById('agentTasksDetailContainer');
+        if (!container) return;
+        
+        let filteredTasks = allAgentTasks;
+        
+        if (filteredTasks.length === 0) {
+            container.innerHTML = '<div class="empty-state">No tasks found</div>';
+            return;
+        }
+
+        let html = '<div style="display: grid; gap: 15px;">';
+        filteredTasks.forEach(task => {
+            const dueDate = task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No due date';
+            
+            html += `
+                <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 10px;">
+                        <div style="flex: 1;">
+                            <strong>${task.title}</strong>
+                            <div style="color: #7f8c8d; font-size: 14px; margin-top: 5px;">${task.description || 'No description'}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="task-priority priority-${task.priority.toLowerCase()}">${task.priority}</span>
+                            <span class="task-status status-${task.status.toLowerCase().replace(' ', '-')}" style="margin-left: 5px;">${task.status}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #7f8c8d;">
+                        <div>
+                            <i class="fas fa-user"></i> ${task.contact_name}
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <div>Due: ${dueDate}</div>
+                            <button class="btn btn-success" onclick="editTask(${task.id})" style="padding: 6px 12px; font-size: 12px;">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function filterAgentTasks() {
+        loadAgentTasksDetail();
+    }
+
+    function switchToAgentsPerformance() {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.querySelectorAll('.main-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.getElementById('agentsPerformanceTab').classList.add('active');
+        
+        // Find and activate the agents performance tab button
+        const agentsTabButton = Array.from(document.querySelectorAll('.main-tab')).find(tab => 
+            tab.getAttribute('onclick') && tab.getAttribute('onclick').includes("switchTab('agentsPerformance')")
+        );
+        if (agentsTabButton) {
+            agentsTabButton.classList.add('active');
+        }
+        
+        loadAgentsPerformance();
+    }
+
+    function switchToAgentPerformanceDetail() {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        document.getElementById('agentPerformanceDetailTab').classList.add('active');
+        
+        loadAgentPerformanceDetail();
+    }
+
+    // ==================== START APPLICATION ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log("📱 DOM Content Loaded - Starting CRM Application");
+        initializeApp();
+    });
+   
+</script>
+</body>
+</html>

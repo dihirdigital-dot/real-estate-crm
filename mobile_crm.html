@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Real Estate CRM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== MOBILE-FIRST STYLES ========== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --text: #2d3748;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Mobile Container */
+        .mobile-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Bottom Navigation - Mobile First */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 80px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            padding: 80px 16px 70px;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .mobile-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, var(--secondary) 0%, #4a69bd 100%);
+            color: white;
+            padding: 15px 16px;
+            z-index: 999;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px; /* Better for mobile */
+            background: white;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        /* Lists */
+        .list-item {
+            background: white;
+            padding: 16px;
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .list-item-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--dark);
+        }
+        
+        .list-item-meta {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-primary { background: #d6eaf8; color: #2874a6; }
+        .badge-success { background: #d5f5e3; color: #27ae60; }
+        .badge-warning { background: #fcf3cf; color: #b7950b; }
+        .badge-danger { background: #fadbd8; color: #c0392b; }
+        
+        /* Tabs */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        /* Desktop Styles */
+        @media (min-width: 768px) {
+            .mobile-container {
+                max-width: 400px;
+                margin: 20px auto;
+                min-height: calc(100vh - 40px);
+                border-radius: 20px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            }
+            
+            body {
+                padding: 20px;
+                background: #f5f6fa;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .btn-group {
+                display: flex;
+                gap: 12px;
+            }
+            
+            .btn {
+                width: auto;
+                margin-bottom: 0;
+            }
+        }
+        
+        /* Large Desktop */
+        @media (min-width: 1200px) {
+            .mobile-container {
+                max-width: 100%;
+                margin: 0 auto;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            
+            .bottom-nav {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 80px 40px 20px;
+            }
+            
+            /* Show desktop sidebar navigation */
+            .desktop-nav {
+                display: block;
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 250px;
+                background: var(--secondary);
+                color: white;
+                padding: 80px 20px 20px;
+            }
+            
+            .desktop-nav-item {
+                display: flex;
+                align-items: center;
+                padding: 15px;
+                color: white;
+                text-decoration: none;
+                border-radius: 8px;
+                margin-bottom: 8px;
+                transition: background 0.3s ease;
+            }
+            
+            .desktop-nav-item.active {
+                background: var(--primary);
+            }
+            
+            .desktop-nav-item i {
+                margin-right: 12px;
+                width: 20px;
+            }
+        }
+        
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .mb-0 { margin-bottom: 0; }
+        .mt-20 { margin-top: 20px; }
+        .hidden { display: none; }
+        .loading { text-align: center; padding: 40px; color: var(--primary); }
+        .empty-state { text-align: center; padding: 40px; color: var(--text-light); }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <h2 style="text-align: center; margin-bottom: 25px; color: var(--dark);">
+                <i class="fas fa-home" style="margin-right: 10px;"></i>CRM Login
+            </h2>
+            
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="mobileLoginEmail" class="form-control" value="admin@example.com" placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-key"></i> Password</label>
+                <input type="password" id="mobileLoginPassword" class="form-control" value="password123" placeholder="Enter your password">
+            </div>
+            
+            <button class="btn btn-primary" onclick="mobileLogin()" style="width: 100%; margin: 20px 0;">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            
+            <div id="mobileLoginMessage" style="display: none; background: #fadbd8; color: #c0392b; padding: 12px; border-radius: 8px; text-align: center; margin: 15px 0;"></div>
+            
+            <p style="text-align: center; color: var(--text-light); font-size: 14px;">
+                <i class="fas fa-info-circle"></i> Demo: admin@example.com / password123
+            </p>
+        </div>
+    </div>
+
+    <!-- Mobile App Container -->
+    <div id="mobileApp" class="mobile-container" style="display: none;">
+        <!-- Header -->
+        <div class="mobile-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <i class="fas fa-home"></i> CRM
+                </div>
+                <div class="user-avatar" id="mobileUserAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="mobileDashboard" class="tab-content active">
+                <h2 style="margin-bottom: 20px;">Dashboard</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="mobileTotalContacts">0</div>
+                        <div class="stat-label">Contacts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="mobileTotalTasks">0</div>
+                        <div class="stat-label">Tasks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="mobileCompletedTasks">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="mobilePendingTasks">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;"><i class="fas fa-clock"></i> Recent Tasks</h3>
+                    <div id="mobileRecentTasks">
+                        <p class="loading">Loading tasks...</p>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="display: grid; gap: 12px; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="showMobileTab('contacts')">
+                        <i class="fas fa-users"></i> View Contacts
+                    </button>
+                    <button class="btn btn-primary" onclick="openMobileModal('newContactModal')">
+                        <i class="fas fa-plus"></i> New Contact
+                    </button>
+                    <button class="btn btn-primary" onclick="openMobileModal('newTaskModal')">
+                        <i class="fas fa-tasks"></i> New Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contacts Tab -->
+            <div id="mobileContacts" class="tab-content">
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 20px;">
+                    <h2>Contacts</h2>
+                    <button class="btn btn-success" onclick="openMobileModal('newContactModal')" style="width: auto;">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                
+                <div id="mobileContactsList">
+                    <p class="loading">Loading contacts...</p>
+                </div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div id="mobileTasks" class="tab-content">
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 20px;">
+                    <h2>Tasks</h2>
+                    <button class="btn btn-success" onclick="openMobileModal('newTaskModal')" style="width: auto;">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                
+                <div id="mobileTasksList">
+                    <p class="loading">Loading tasks...</p>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="mobileProfile" class="tab-content">
+                <div class="card text-center">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 32px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 id="mobileProfileName">User Name</h3>
+                    <p id="mobileProfileEmail" style="color: var(--text-light); margin-bottom: 20px;">user@example.com</p>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-outline" onclick="mobileLogout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showMobileTab('dashboard')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showMobileTab('contacts')">
+                <i class="fas fa-users"></i>
+                <span>Contacts</span>
+            </div>
+            <div class="nav-item" onclick="showMobileTab('tasks')">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+            </div>
+            <div class="nav-item" onclick="showMobileTab('profile')">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Modals -->
+    <!-- New Contact Modal -->
+    <div id="newContactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> New Contact</h3>
+                <button onclick="closeMobileModal('newContactModal')" style="background: none; border: none; font-size: 20px; color: var(--text-light);">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="mobileNewContactForm">
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" name="name" required placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" required placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone *</label>
+                        <input type="tel" class="form-control" name="phone" required placeholder="Enter phone">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-control" name="category">
+                            <option value="">Select Category</option>
+                            <option value="Buyer">Buyer</option>
+                            <option value="Seller">Seller</option>
+                            <option value="Lead">Lead</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-danger" onclick="closeMobileModal('newContactModal')">Cancel</button>
+                        <button type="submit" class="btn btn-success">Create Contact</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Task Modal -->
+    <div id="newTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> New Task</h3>
+                <button onclick="closeMobileModal('newTaskModal')" style="background: none; border: none; font-size: 20px; color: var(--text-light);">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="mobileNewTaskForm">
+                    <div class="form-group">
+                        <label class="form-label">Title *</label>
+                        <input type="text" class="form-control" name="title" required placeholder="Enter task title">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" placeholder="Enter description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact *</label>
+                        <select class="form-control" name="contact_id" required>
+                            <option value="">Select Contact</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-control" name="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-danger" onclick="closeMobileModal('newTaskModal')">Cancel</button>
+                        <button type="submit" class="btn btn-success">Create Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ==================== MOBILE APP CONFIGURATION ====================
+    const API_BASE = '/api';
+    
+    let mobileCurrentUser = null;
+
+    // ==================== MOBILE AUTHENTICATION ====================
+   async function mobileLogin() {
+    console.log("🔐 Attempting mobile login...");
+    const email = document.getElementById('mobileLoginEmail').value;
+    const password = document.getElementById('mobileLoginPassword').value;
+    const messageDiv = document.getElementById('mobileLoginMessage');
+    
+    if (!email || !password) {
+        showMobileMessage('Please enter both email and password', messageDiv);
+        return;
+    }
+    
+    try {
+        console.log("📡 Sending login request to:", `${API_BASE}/auth/login`);
+        
+        const response = await fetch(`${API_BASE}/auth/login`, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ email, password }),
+            credentials: 'include'  // Ensure this is here for login too
+        });
+        
+        console.log("📡 Login response status:", response.status);
+        console.log("📡 Login response headers:", Object.fromEntries(response.headers.entries()));
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        console.log("📡 Login result:", result);
+        
+        if (result.success) {
+            mobileCurrentUser = result.user;
+            console.log("✅ Mobile login successful for:", mobileCurrentUser.name);
+            
+            // Immediately test authentication
+            const authCheck = await fetch(`${API_BASE}/auth/me`, {
+                credentials: 'include'
+            });
+            console.log("🔐 Auth check after login:", authCheck.status);
+            
+            showMobileApp();
+            loadMobileDashboard();
+        } else {
+            showMobileMessage('Login failed: ' + (result.error || 'Invalid credentials'), messageDiv);
+        }
+    } catch (error) {
+        console.error("❌ Mobile login error:", error);
+        showMobileMessage('Network error: ' + error.message, messageDiv);
+    }
+}
+
+    function showMobileMessage(message, messageDiv) {
+        if (messageDiv) {
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+    }
+
+    function showMobileApp() {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mobileApp').style.display = 'block';
+        
+        // Update profile
+        if (mobileCurrentUser) {
+            document.getElementById('mobileProfileName').textContent = mobileCurrentUser.name;
+            document.getElementById('mobileProfileEmail').textContent = mobileCurrentUser.email;
+            document.getElementById('mobileUserAvatar').innerHTML = mobileCurrentUser.name.charAt(0).toUpperCase();
+        }
+    }
+
+    async function mobileLogout() {
+        try {
+            await fetch(`${API_BASE}/auth/logout`, { 
+                method: 'POST',
+                credentials: 'include'
+            });
+        } catch (error) {
+            console.error('Logout error:', error);
+        } finally {
+            mobileCurrentUser = null;
+            document.getElementById('mobileApp').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+    }
+
+    // ==================== MOBILE NAVIGATION ====================
+    function showMobileTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Deactivate all nav items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Show selected tab
+        const tabElement = document.getElementById('mobile' + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+        if (tabElement) {
+            tabElement.classList.add('active');
+        }
+        
+        // Activate selected nav item
+        const navItems = document.querySelectorAll('.nav-item');
+        const tabNames = ['dashboard', 'contacts', 'tasks', 'profile'];
+        navItems.forEach((item, index) => {
+            if (tabNames[index] === tabName) {
+                item.classList.add('active');
+            }
+        });
+        
+        // Load tab data
+        if (tabName === 'dashboard') loadMobileDashboard();
+        else if (tabName === 'contacts') loadMobileContacts();
+        else if (tabName === 'tasks') loadMobileTasks();
+    }
+
+    // ==================== MOBILE MODAL FUNCTIONS ====================
+    function openMobileModal(modalId) {
+        if (!mobileCurrentUser) {
+            showMobileMessage('Please login first', document.getElementById('mobileLoginMessage'));
+            return;
+        }
+        
+        document.getElementById(modalId).style.display = 'flex';
+        
+        if (modalId === 'newTaskModal') {
+            loadMobileContactsForTask();
+        }
+    }
+
+    function closeMobileModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+        // Reset forms when closing
+        if (modalId === 'newContactModal') {
+            document.getElementById('mobileNewContactForm').reset();
+        }
+        if (modalId === 'newTaskModal') {
+            document.getElementById('mobileNewTaskForm').reset();
+        }
+    }
+
+    // ==================== MOBILE DATA FUNCTIONS ====================
+    async function fetchWithAuth(url, options = {}) {
+    if (!mobileCurrentUser) {
+        console.log('❌ No user logged in');
+        return null;
+    }
+    
+    const defaultOptions = {
+        credentials: 'include',  // This is CRITICAL for sending cookies
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+    };
+    
+    const finalOptions = { ...defaultOptions, ...options };
+    
+    // Ensure credentials is always included (some browsers need this)
+    finalOptions.credentials = 'include';
+    
+    try {
+        console.log(`📡 Fetching: ${url}`);
+        console.log(`📡 With credentials:`, finalOptions.credentials);
+        
+        const response = await fetch(url, finalOptions);
+        
+        console.log(`📡 Response status: ${response.status}`);
+        console.log(`📡 Response headers:`, Object.fromEntries(response.headers.entries()));
+        
+        if (response.status === 401) {
+            // Session might have expired
+            console.log('🔐 Session expired or invalid');
+            mobileLogout();
+            throw new Error('Authentication required');
+        }
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        console.log(`✅ API response:`, result);
+        return result;
+        
+    } catch (error) {
+        console.error(`❌ API error for ${url}:`, error);
+        throw error;
+    }
+}
+
+    async function loadMobileDashboard() {
+        console.log("📊 Loading mobile dashboard...");
+        
+        if (!mobileCurrentUser) {
+            console.log('❌ Cannot load dashboard: no user logged in');
+            return;
+        }
+        
+        try {
+            const [contactsResult, tasksResult] = await Promise.all([
+                fetchWithAuth(`${API_BASE}/contacts`),
+                fetchWithAuth(`${API_BASE}/tasks`)
+            ]);
+            
+            // Update contacts stats
+            if (contactsResult && contactsResult.success) {
+                const contactsCount = contactsResult.count || (contactsResult.data ? contactsResult.data.length : 0);
+                document.getElementById('mobileTotalContacts').textContent = contactsCount;
+            } else {
+                document.getElementById('mobileTotalContacts').textContent = '0';
+            }
+            
+            // Update tasks stats
+            if (tasksResult && tasksResult.success) {
+                const tasks = tasksResult.data || [];
+                const tasksCount = tasksResult.count || tasks.length;
+                const completedTasks = tasks.filter(task => task.status === 'Completed').length;
+                const pendingTasks = tasks.filter(task => task.status === 'Pending').length;
+                
+                document.getElementById('mobileTotalTasks').textContent = tasksCount;
+                document.getElementById('mobileCompletedTasks').textContent = completedTasks;
+                document.getElementById('mobilePendingTasks').textContent = pendingTasks;
+                
+                updateMobileRecentTasks(tasks);
+            } else {
+                document.getElementById('mobileTotalTasks').textContent = '0';
+                document.getElementById('mobileCompletedTasks').textContent = '0';
+                document.getElementById('mobilePendingTasks').textContent = '0';
+                document.getElementById('mobileRecentTasks').innerHTML = '<p class="empty-state">Error loading tasks</p>';
+            }
+            
+        } catch (error) {
+            console.error('❌ Mobile dashboard error:', error);
+            document.getElementById('mobileTotalContacts').textContent = '0';
+            document.getElementById('mobileTotalTasks').textContent = '0';
+            document.getElementById('mobileCompletedTasks').textContent = '0';
+            document.getElementById('mobilePendingTasks').textContent = '0';
+            document.getElementById('mobileRecentTasks').innerHTML = '<p class="empty-state">Network error</p>';
+        }
+    }
+
+    function updateMobileRecentTasks(tasks) {
+        const container = document.getElementById('mobileRecentTasks');
+        if (!container) return;
+        
+        const recentTasks = tasks.slice(0, 3);
+        
+        if (!tasks || tasks.length === 0) {
+            container.innerHTML = '<p class="empty-state">No tasks yet</p>';
+            return;
+        }
+        
+        let html = '';
+        recentTasks.forEach(task => {
+            const priorityClass = task.priority === 'High' ? 'danger' : 
+                                task.priority === 'Medium' ? 'warning' : 'primary';
+            
+            html += `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <div class="list-item-title">${task.title || 'No Title'}</div>
+                        <span class="badge badge-${priorityClass}">${task.priority || 'Normal'}</span>
+                    </div>
+                    <div class="list-item-meta">
+                        ${task.contact_name || 'No Contact'} • ${task.status || 'Unknown'}
+                    </div>
+                    <div style="margin-top: 8px; font-size: 14px; color: var(--text-light);">
+                        ${task.description || 'No description'}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    async function loadMobileContacts() {
+        console.log("👥 Loading mobile contacts...");
+        
+        if (!mobileCurrentUser) {
+            document.getElementById('mobileContactsList').innerHTML = '<p class="empty-state">Please login first</p>';
+            return;
+        }
+        
+        try {
+            const result = await fetchWithAuth(`${API_BASE}/contacts`);
+            
+            if (result && result.success) {
+                displayMobileContacts(result.data || []);
+            } else {
+                document.getElementById('mobileContactsList').innerHTML = '<p class="empty-state">Error loading contacts</p>';
+            }
+        } catch (error) {
+            console.error("❌ Mobile contacts error:", error);
+            document.getElementById('mobileContactsList').innerHTML = '<p class="empty-state">Network error loading contacts</p>';
+        }
+    }
+
+    function displayMobileContacts(contacts) {
+        const container = document.getElementById('mobileContactsList');
+        if (!container) return;
+        
+        if (!contacts || contacts.length === 0) {
+            container.innerHTML = '<p class="empty-state">No contacts found</p>';
+            return;
+        }
+        
+        let html = '';
+        contacts.forEach(contact => {
+            html += `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <div class="list-item-title">${contact.name || 'No Name'}</div>
+                        <span class="badge badge-primary">${contact.category || 'Contact'}</span>
+                    </div>
+                    <div class="list-item-meta">
+                        ${contact.email || 'No email'} • ${contact.phone || 'No phone'}
+                    </div>
+                    <div style="margin-top: 8px; font-size: 14px; color: var(--text-light);">
+                        ${contact.company || 'No company'} • ${contact.status || 'No status'}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    async function loadMobileTasks() {
+        console.log("✅ Loading mobile tasks...");
+        
+        if (!mobileCurrentUser) {
+            document.getElementById('mobileTasksList').innerHTML = '<p class="empty-state">Please login first</p>';
+            return;
+        }
+        
+        try {
+            const result = await fetchWithAuth(`${API_BASE}/tasks`);
+            
+            if (result && result.success) {
+                displayMobileTasks(result.data || []);
+            } else {
+                document.getElementById('mobileTasksList').innerHTML = '<p class="empty-state">Error loading tasks</p>';
+            }
+        } catch (error) {
+            console.error("❌ Mobile tasks error:", error);
+            document.getElementById('mobileTasksList').innerHTML = '<p class="empty-state">Network error loading tasks</p>';
+        }
+    }
+
+    function displayMobileTasks(tasks) {
+        const container = document.getElementById('mobileTasksList');
+        if (!container) return;
+        
+        if (!tasks || tasks.length === 0) {
+            container.innerHTML = '<p class="empty-state">No tasks found</p>';
+            return;
+        }
+        
+        let html = '';
+        tasks.forEach(task => {
+            const priorityClass = task.priority === 'High' ? 'danger' : 
+                                task.priority === 'Medium' ? 'warning' : 'primary';
+            
+            html += `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <div class="list-item-title">${task.title || 'No Title'}</div>
+                        <span class="badge badge-${priorityClass}">${task.priority || 'Normal'}</span>
+                    </div>
+                    <div class="list-item-meta">
+                        ${task.contact_name || 'No Contact'} • ${task.status || 'Unknown'}
+                    </div>
+                    <div style="margin-top: 8px; font-size: 14px; color: var(--text-light);">
+                        ${task.description || 'No description'}
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; color: var(--text-light);">
+                        Due: ${task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No due date'}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // ==================== MOBILE FORM HANDLERS ====================
+    document.getElementById('mobileNewContactForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!mobileCurrentUser) {
+            alert('Please login first');
+            return;
+        }
+        
+        const formData = new FormData(this);
+        const contactData = Object.fromEntries(formData);
+        
+        console.log("📝 Creating contact:", contactData);
+        
+        try {
+            const result = await fetchWithAuth(`${API_BASE}/contacts`, {
+                method: 'POST',
+                body: JSON.stringify(contactData)
+            });
+            
+            if (result && result.success) {
+                closeMobileModal('newContactModal');
+                this.reset();
+                loadMobileDashboard();
+                loadMobileContacts();
+                showMobileTab('contacts');
+            } else {
+                alert('Error creating contact: ' + (result ? result.error : 'Unknown error'));
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    });
+
+    document.getElementById('mobileNewTaskForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!mobileCurrentUser) {
+            alert('Please login first');
+            return;
+        }
+        
+        const formData = new FormData(this);
+        const taskData = Object.fromEntries(formData);
+        taskData.contact_id = parseInt(taskData.contact_id);
+        
+        console.log("📝 Creating task:", taskData);
+        
+        try {
+            const result = await fetchWithAuth(`${API_BASE}/tasks`, {
+                method: 'POST',
+                body: JSON.stringify(taskData)
+            });
+            
+            if (result && result.success) {
+                closeMobileModal('newTaskModal');
+                this.reset();
+                loadMobileDashboard();
+                loadMobileTasks();
+                showMobileTab('tasks');
+            } else {
+                alert('Error creating task: ' + (result ? result.error : 'Unknown error'));
+            }
+        } catch (error) {
+            alert('Network error: ' + error.message);
+        }
+    });
+
+    async function loadMobileContactsForTask() {
+        console.log("👥 Loading contacts for task modal...");
+        
+        if (!mobileCurrentUser) {
+            return;
+        }
+        
+        try {
+            const result = await fetchWithAuth(`${API_BASE}/contacts`);
+            const select = document.querySelector('#newTaskModal select[name="contact_id"]');
+            
+            if (result && result.success && select) {
+                select.innerHTML = '<option value="">Select Contact</option>';
+                const contacts = result.data || [];
+                contacts.forEach(contact => {
+                    const option = document.createElement('option');
+                    option.value = contact.id;
+                    option.textContent = `${contact.name || 'No Name'} (${contact.email || 'No email'})`;
+                    select.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('❌ Error loading contacts for task:', error);
+        }
+    }
+
+    // ==================== INITIALIZE MOBILE APP ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log("📱 Mobile app initialized");
+        
+        // Check if user is already logged in
+        fetchWithAuth(`${API_BASE}/auth/me`)
+            .then(result => {
+                if (result && result.success) {
+                    mobileCurrentUser = result.user;
+                    console.log("✅ Auto-login successful:", mobileCurrentUser.name);
+                    showMobileApp();
+                    loadMobileDashboard();
+                }
+            })
+            .catch(error => {
+                console.log("🔐 Not logged in:", error.message);
+            });
+            
+        // Add enter key support for login
+        document.getElementById('mobileLoginPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                mobileLogin();
+            }
+        });
+    });
+    </script>
+</body>
+</html>
